@@ -1,12 +1,15 @@
 /* ==========================================================================
-   TOKO EMAS SINGGALANG JAYA - INTERACTIVE MOTION CONTROLLER
+   TOKO EMAS SINGGALANG JAYA - SILKY INTERACTIVE MOTION CONTROLLER
    ========================================================================== */
 
 (function () {
     'use strict';
 
-    // 1. Tactile Ripple Effect on Interactive Buttons
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    // 1. Soft Tactile Ripple Effect on Interactive Buttons
     document.addEventListener('pointerdown', function (e) {
+        if (prefersReducedMotion.matches) return;
         const btn = e.target.closest('.btn-gold, .btn-motion');
         if (!btn || btn.disabled) return;
 
@@ -25,35 +28,102 @@
         });
     });
 
-    // 2. Smooth Page-Exit Transition for Sidebar Links
-    document.addEventListener('click', function (e) {
-        const link = e.target.closest('a.nav-item');
-        if (!link) return;
-        const href = link.getAttribute('href');
-        if (!href || href.startsWith('#') || link.target === '_blank' || e.metaKey || e.ctrlKey || e.shiftKey) {
-            return;
-        }
-        // Skip if already on the active page
-        if (link.classList.contains('nav-active')) {
-            e.preventDefault();
-            return;
-        }
-        const mainEl = document.querySelector('main');
-        if (mainEl && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            e.preventDefault();
-            mainEl.classList.add('page-leaving');
-            setTimeout(function () {
-                window.location.href = href;
-            }, 130);
-        }
-    });
+    // 2. Gliding Sidebar Active/Hover Pill + Smooth Page Navigation
+    let moveSidebarPill = null;
 
-    // 3. Animated Modal Open/Close Helpers (Global)
+    function initSidebarGlide() {
+        const nav = document.querySelector('.sidebar-shell nav');
+        if (!nav) return;
+
+        const items = Array.from(nav.querySelectorAll('a.nav-item'));
+        const activeItem = nav.querySelector('a.nav-item.nav-active');
+        if (!items.length || !activeItem) return;
+
+        const pill = document.createElement('div');
+        pill.className = 'sidebar-nav-pill';
+        nav.prepend(pill);
+
+        moveSidebarPill = function (targetEl, immediate) {
+            if (!targetEl) return;
+            if (immediate) {
+                pill.style.transition = 'none';
+            }
+            pill.style.height = targetEl.offsetHeight + 'px';
+            pill.style.transform = 'translateY(' + targetEl.offsetTop + 'px)';
+            pill.style.opacity = '1';
+            if (immediate) {
+                void pill.offsetHeight;
+                pill.style.transition = '';
+            }
+        };
+
+        // Snap silently to the active item on initial load
+        requestAnimationFrame(function () {
+            moveSidebarPill(activeItem, true);
+            nav.classList.add('pill-ready');
+        });
+
+        let clickedTarget = null;
+
+        items.forEach(function (item) {
+            item.addEventListener('mouseenter', function () {
+                if (!clickedTarget) {
+                    moveSidebarPill(item, false);
+                }
+            });
+            item.addEventListener('focus', function () {
+                if (!clickedTarget) {
+                    moveSidebarPill(item, false);
+                }
+            });
+        });
+
+        nav.addEventListener('mouseleave', function () {
+            if (!clickedTarget) {
+                moveSidebarPill(activeItem, false);
+            }
+        });
+
+        nav.addEventListener('click', function (e) {
+            const link = e.target.closest('a.nav-item');
+            if (!link) return;
+            const href = link.getAttribute('href');
+            if (!href || href.startsWith('#') || link.target === '_blank' || e.metaKey || e.ctrlKey || e.shiftKey) {
+                return;
+            }
+            if (link.classList.contains('nav-active')) {
+                e.preventDefault();
+                return;
+            }
+            if (!prefersReducedMotion.matches) {
+                e.preventDefault();
+                clickedTarget = link;
+                // Glide pill smoothly to the destination button while fading out main content
+                items.forEach(function (el) { el.classList.remove('nav-active'); });
+                link.classList.add('nav-active');
+                moveSidebarPill(link, false);
+
+                const mainEl = document.querySelector('main');
+                if (mainEl) {
+                    mainEl.classList.add('page-leaving');
+                }
+                setTimeout(function () {
+                    window.location.href = href;
+                }, 210);
+            }
+        });
+
+        window.addEventListener('resize', function () {
+            const current = nav.querySelector('a.nav-item.nav-active') || activeItem;
+            if (current) moveSidebarPill(current, true);
+        });
+    }
+
+    // 3. Silky Modal Open/Close Helpers (Global)
     window.openAnimatedModal = function (id) {
         const modal = document.getElementById(id);
         if (!modal) return;
         modal.classList.remove('hidden');
-        // Force reflow so transition plays from opacity 0 -> 1
         void modal.offsetWidth;
         modal.classList.add('modal-open');
     };
@@ -66,10 +136,9 @@
             if (!modal.classList.contains('modal-open')) {
                 modal.classList.add('hidden');
             }
-        }, 220);
+        }, 280);
     };
 
-    // Click outside modal panel or press Escape to close
     document.addEventListener('click', function (e) {
         if (e.target.classList && e.target.classList.contains('modal-backdrop')) {
             window.closeAnimatedModal(e.target.id);
@@ -84,20 +153,29 @@
         }
     });
 
-    // 4. Sliding Tab Indicator Helper
-    window.updateTabSlider = function (activeBtn) {
+    // 4. Silky Sliding Tab Indicator Helper
+    window.updateTabSlider = function (activeBtn, immediate) {
         if (!activeBtn) return;
         const track = activeBtn.closest('.tab-track');
         if (!track) return;
         const slider = track.querySelector('.tab-slider');
         if (!slider) return;
 
+        if (immediate) {
+            slider.style.transition = 'none';
+        }
         slider.style.width = activeBtn.offsetWidth + 'px';
         slider.style.transform = 'translateX(' + activeBtn.offsetLeft + 'px)';
+        if (immediate) {
+            void slider.offsetWidth;
+            slider.style.transition = '';
+        }
     };
 
-    // Initialize sliding tabs & auto-assign stagger indices on load
+    // Initialize everything on DOM ready
     document.addEventListener('DOMContentLoaded', function () {
+        initSidebarGlide();
+
         document.querySelectorAll('.stagger-group').forEach(function (group) {
             group.querySelectorAll('.stagger-item').forEach(function (item, idx) {
                 item.style.setProperty('--stagger-index', Math.min(idx, 10));
@@ -107,11 +185,11 @@
         const activeTab = document.querySelector('.tab-track .tab-btn.tab-active');
         if (activeTab) {
             requestAnimationFrame(function () {
-                window.updateTabSlider(activeTab);
+                window.updateTabSlider(activeTab, true);
             });
             window.addEventListener('resize', function () {
                 const current = document.querySelector('.tab-track .tab-btn.tab-active');
-                if (current) window.updateTabSlider(current);
+                if (current) window.updateTabSlider(current, true);
             });
         }
     });

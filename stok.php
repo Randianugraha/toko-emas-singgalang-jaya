@@ -426,6 +426,9 @@ bootstrap_stok_from_db();
 
             if (cocokKategori && cocokKataKunci) {
                 rows[i].style.display = "";
+                rows[i].classList.remove('row-reveal');
+                void rows[i].offsetWidth;
+                rows[i].classList.add('row-reveal');
             } else {
                 rows[i].style.display = "none";
             }
