@@ -160,79 +160,81 @@ bootstrap_stok_from_db();
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8"><title>Stok Perhiasan & Berlian - Singgalang Jaya</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-    <style>
-        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #0d0f12; } 
-        .dark-card { background-color: #16191e; border: 1px solid #22272f; } 
-        .gold-gradient { background: linear-gradient(135deg, #e5c07b 0%, #c49746 100%); }
-        .tab-active { background-color: #22272f; color: #e5c07b; border-color: #c49746; }
-    </style>
+    <meta charset="UTF-8">
+    <title>Stok Perhiasan & Berlian - Singgalang Jaya</title>
+    <?= render_head_assets(); ?>
 </head>
 <body class="text-gray-300 min-h-screen flex">
     <?= render_sidebar('stok'); ?>
-    <main class="flex-grow p-8 space-y-6 max-w-7xl mx-auto">
-        
-        <?php if(!empty($success_message)): ?><div class="bg-emerald-950/40 border border-emerald-800 text-emerald-400 p-4 rounded-xl text-sm"><?= $success_message ?></div><?php endif; ?>
-        <?php if(!empty($error_message)): ?><div class="bg-red-950/40 border border-red-800 text-red-400 p-4 rounded-xl text-sm"><?= $error_message ?></div><?php endif; ?>
-        
-        <div class="flex justify-between items-center">
-            <h1 class="text-xl font-bold text-white">Manajemen Stok Barang</h1>
-            <button onclick="document.getElementById('modal-tambah').classList.remove('hidden')" class="gold-gradient text-slate-950 px-4 py-2 rounded-xl text-xs font-bold">BARANG MASUK</button>
+    <main class="page-enter flex-grow p-8 space-y-6 max-w-7xl mx-auto">
+
+        <?php if(!empty($success_message)): ?><div class="bg-emerald-950/50 border border-emerald-700/70 text-emerald-300 p-4 rounded-2xl text-sm font-medium"><?= htmlspecialchars($success_message) ?></div><?php endif; ?>
+        <?php if(!empty($error_message)): ?><div class="bg-red-950/50 border border-red-800/70 text-red-300 p-4 rounded-2xl text-sm font-medium"><?= htmlspecialchars($error_message) ?></div><?php endif; ?>
+
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-2 border-b border-white/[0.06]">
+            <div>
+                <h1 class="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight">Manajemen Stok Barang</h1>
+                <p class="text-xs text-gray-400 mt-1">Kelola perhiasan emas, logam mulia, dan berlian secara terpadu.</p>
+            </div>
+            <button onclick="openAnimatedModal('modal-tambah')" class="btn-gold px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider">+ Barang Masuk</button>
         </div>
 
-        <div class="flex space-x-2 border-b border-gray-800/60 pb-px">
-            <button onclick="filterKategori('Semua', this)" class="tab-btn tab-active px-4 py-2 text-xs font-semibold rounded-t-xl border-t border-x border-transparent transition hover:text-white">Semua Stok</button>
-            <button onclick="filterKategori('Perhiasan', this)" class="tab-btn px-4 py-2 text-xs font-semibold rounded-t-xl border-t border-x border-transparent text-gray-500 transition hover:text-white">Perhiasan Emas</button>
-            <button onclick="filterKategori('Logam Mulia', this)" class="tab-btn px-4 py-2 text-xs font-semibold rounded-t-xl border-t border-x border-transparent text-gray-500 transition hover:text-white">Logam Mulia</button>
-            <button onclick="filterKategori('Berlian', this)" class="tab-btn px-4 py-2 text-xs font-semibold rounded-t-xl border-t border-x border-transparent text-gray-500 transition hover:text-white">Berlian</button>
+        <div class="overflow-x-auto pb-1">
+            <div class="tab-track">
+                <div class="tab-slider"></div>
+                <button onclick="filterKategori('Semua', this)" class="tab-btn tab-active px-4 py-2 text-xs font-semibold hover:text-white">Semua Stok</button>
+                <button onclick="filterKategori('Perhiasan', this)" class="tab-btn px-4 py-2 text-xs font-semibold text-gray-400 hover:text-white">Perhiasan Emas</button>
+                <button onclick="filterKategori('Logam Mulia', this)" class="tab-btn px-4 py-2 text-xs font-semibold text-gray-400 hover:text-white">Logam Mulia</button>
+                <button onclick="filterKategori('Berlian', this)" class="tab-btn px-4 py-2 text-xs font-semibold text-gray-400 hover:text-white">Berlian</button>
+            </div>
         </div>
 
         <div class="dark-card p-6 rounded-3xl">
-            <input type="text" id="table-search" onkeyup="filterData()" class="bg-[#111419] border border-gray-800 text-xs p-2.5 rounded-xl w-full mb-4 outline-none" placeholder="Cari SKU atau nama barang di kategori ini...">
+            <input type="text" id="table-search" onkeyup="filterData()" class="input-luxury text-xs text-white placeholder-gray-500 p-3 rounded-2xl w-full mb-5" placeholder="Cari SKU atau nama barang di kategori ini...">
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-xs">
                     <thead>
-                        <tr class="text-gray-500 border-b border-gray-800">
-                            <th class="pb-3">Keterangan Produk</th>
-                            <th class="pb-3 text-center">Jenis</th>
-                            <th class="pb-3 text-center">Karat (Emas)</th>
-                            <th class="pb-3 text-center">Crat (Berlian)</th>
-                            <th class="pb-3 text-right">Harga Modal (Berlian)</th>
-                            <th class="pb-3 text-right">Berat (gram)</th>
-                            <th class="pb-3 text-right">Stok</th>
-                            <th class="pb-3 text-center">Aksi Operasional</th>
+                        <tr class="text-gray-400 border-b border-white/[0.08] uppercase text-[10px] tracking-wider">
+                            <th class="pb-3.5">Keterangan Produk</th>
+                            <th class="pb-3.5 text-center">Jenis</th>
+                            <th class="pb-3.5 text-center">Karat (Emas)</th>
+                            <th class="pb-3.5 text-center">Carat (Berlian)</th>
+                            <th class="pb-3.5 text-right">Harga Modal (Berlian)</th>
+                            <th class="pb-3.5 text-right">Berat (gram)</th>
+                            <th class="pb-3.5 text-right">Stok</th>
+                            <th class="pb-3.5 text-center">Aksi Operasional</th>
                         </tr>
                     </thead>
-                    <tbody id="stok-table-body" class="divide-y divide-gray-800/60">
-                        <?php foreach ($_SESSION['stok_db'] as $item): 
+                    <tbody id="stok-table-body" class="divide-y divide-white/[0.05]">
+                        <?php foreach ($_SESSION['stok_db'] as $item):
                             $is_restock_manual = (isset($item['perlu_restock']) && ($item['perlu_restock'] === true || $item['perlu_restock'] == 1));
                         ?>
-                        <tr class="hover:bg-gray-900/10" data-jenis="<?= htmlspecialchars($item['jenis']) ?>">
+                        <tr class="table-row-interactive" data-jenis="<?= htmlspecialchars($item['jenis']) ?>">
                             <td class="py-4">
-                                <div class="font-medium text-white flex items-center gap-2">
+                                <div class="font-semibold text-white flex items-center gap-2">
                                     <?= htmlspecialchars($item['nama']) ?>
                                     <?php if($is_restock_manual): ?>
-                                        <span class="text-[8px] bg-red-950 text-red-400 px-1 py-0.2 rounded border border-red-900/50 font-bold uppercase tracking-wider">Re-Stock</span>
+                                        <span class="text-[9px] bg-red-950/80 text-red-300 px-1.5 py-0.5 rounded-md border border-red-800/60 font-bold uppercase tracking-wider">Re-Stock</span>
                                     <?php endif; ?>
                                 </div>
-                                <div class="text-[10px] text-gray-500 font-mono">SKU: <?= $item['kode'] ?></div>
+                                <div class="text-[10px] text-gray-500 font-mono mt-0.5">SKU: <?= htmlspecialchars($item['kode']) ?></div>
                             </td>
                             <td class="py-4 text-center">
-                                <span class="px-2 py-0.5 rounded text-[10px] font-bold <?= $item['jenis'] == 'Berlian' ? 'bg-cyan-950 text-cyan-400 border border-cyan-800/40' : ($item['jenis'] == 'Logam Mulia' ? 'bg-yellow-950 text-yellow-400 border border-yellow-900/40' : 'bg-amber-950 text-amber-400 border border-amber-900/40') ?>">
-                                    <?= $item['jenis'] ?>
+                                <span class="px-2.5 py-1 rounded-lg text-[10px] font-bold <?= $item['jenis'] == 'Berlian' ? 'bg-cyan-950/70 text-cyan-300 border border-cyan-800/40' : ($item['jenis'] == 'Logam Mulia' ? 'bg-yellow-950/70 text-yellow-300 border border-yellow-800/40' : 'bg-amber-950/70 text-[#f3d9a4] border border-[#e5c07b]/30') ?>">
+                                    <?= htmlspecialchars($item['jenis']) ?>
                                 </span>
                             </td>
-                            <td class="py-4 text-center"><?= $item['jenis'] == 'Berlian' ? '-' : $item['karat'].'K' ?></td>
-                            <td class="py-4 text-center font-bold text-cyan-400"><?= ($item['jenis'] == 'Berlian' && !empty($item['carat'])) ? number_format($item['carat'], 2) . ' ct' : '-' ?></td>
-                            <td class="py-4 text-right text-slate-400 font-mono"><?= ($item['jenis'] == 'Berlian' && !empty($item['harga_modal'])) ? 'Rp '.number_format($item['harga_modal'], 0, ',', '.') : '-' ?></td>
-                            <td class="py-4 text-right"><?= number_format($item['berat'], 2) ?> g</td>
-                            <td class="py-4 text-right font-bold <?= $is_restock_manual ? 'text-red-400' : 'text-gray-300' ?>"><?= number_format($item['stok'], 0, ',', '.') ?> pcs</td>
-                            <td class="py-4 text-center space-x-2">
-                                <button onclick="openTerjualModal(<?= htmlspecialchars(json_encode($item)) ?>)" class="bg-emerald-950 hover:bg-emerald-900 text-emerald-400 border border-emerald-800/50 px-2 py-1 rounded-md text-[11px] font-semibold transition">Terjual</button>
-                                <button onclick="openEditModal(<?= htmlspecialchars(json_encode($item)) ?>)" class="text-blue-400 hover:underline">Edit</button>
-                                <a href="?delete_id=<?= $item['id'] ?>" onclick="return confirm('Hapus item ini?')" class="text-red-400 hover:underline">Hapus</a>
+                            <td class="py-4 text-center tabular-nums"><?= $item['jenis'] == 'Berlian' ? '-' : $item['karat'].'K' ?></td>
+                            <td class="py-4 text-center font-bold text-cyan-400 tabular-nums"><?= ($item['jenis'] == 'Berlian' && !empty($item['carat'])) ? number_format($item['carat'], 2) . ' ct' : '-' ?></td>
+                            <td class="py-4 text-right text-slate-300 font-mono tabular-nums"><?= ($item['jenis'] == 'Berlian' && !empty($item['harga_modal'])) ? 'Rp '.number_format($item['harga_modal'], 0, ',', '.') : '-' ?></td>
+                            <td class="py-4 text-right tabular-nums"><?= number_format($item['berat'], 2) ?> g</td>
+                            <td class="py-4 text-right font-bold tabular-nums <?= $is_restock_manual ? 'text-red-400' : 'text-gray-200' ?>"><?= number_format($item['stok'], 0, ',', '.') ?> pcs</td>
+                            <td class="py-4 text-center">
+                                <div class="inline-flex items-center gap-1.5">
+                                    <button onclick="openTerjualModal(<?= htmlspecialchars(json_encode($item)) ?>)" class="btn-motion bg-emerald-950/70 hover:bg-emerald-800/80 text-emerald-300 hover:text-white border border-emerald-700/50 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold">Terjual</button>
+                                    <button onclick="openEditModal(<?= htmlspecialchars(json_encode($item)) ?>)" class="btn-motion bg-sky-950/60 hover:bg-sky-800/70 text-sky-300 hover:text-white border border-sky-800/50 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold">Edit</button>
+                                    <a href="?delete_id=<?= $item['id'] ?>" onclick="return confirm('Hapus item ini?')" class="btn-motion btn-danger-soft px-2.5 py-1.5 rounded-lg text-[11px] font-semibold">Hapus</a>
+                                </div>
                             </td>
                         </tr>
                         <?php endforeach; ?>
@@ -242,122 +244,128 @@ bootstrap_stok_from_db();
         </div>
     </main>
 
-    <div id="modal-tambah" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-        <div class="bg-[#111419] border border-gray-800 p-6 rounded-3xl w-full max-w-md text-left">
+    <div id="modal-tambah" class="modal-backdrop hidden fixed inset-0 bg-black/75 backdrop-blur-md flex items-center justify-center p-4 z-50">
+        <div class="modal-panel dark-card p-6 rounded-3xl w-full max-w-md text-left border-[#e5c07b]/20">
             <h3 class="text-base font-bold mb-4 text-white">Tambah Produk Baru</h3>
             <form action="" method="POST" class="space-y-4">
                 <input type="hidden" name="crud_action" value="tambah">
-                <input type="text" name="kode" required class="w-full bg-[#16191e] border border-gray-700 text-xs text-white p-2.5 rounded-xl outline-none" placeholder="Kode SKU">
-                <input type="text" name="nama" required class="w-full bg-[#16191e] border border-gray-700 text-xs text-white p-2.5 rounded-xl outline-none" placeholder="Nama Barang">
-                
-                <select name="jenis" id="tambah-jenis" onchange="toggleCaratInput('tambah')" class="w-full bg-[#16191e] border border-gray-700 text-xs text-white p-2.5 rounded-xl outline-none">
+                <input type="text" name="kode" required class="input-luxury w-full text-xs text-white p-2.5 rounded-xl" placeholder="Kode SKU">
+                <input type="text" name="nama" required class="input-luxury w-full text-xs text-white p-2.5 rounded-xl" placeholder="Nama Barang">
+
+                <select name="jenis" id="tambah-jenis" onchange="toggleCaratInput('tambah')" class="input-luxury w-full text-xs text-white p-2.5 rounded-xl">
                     <option value="Perhiasan">Perhiasan Emas</option>
                     <option value="Logam Mulia">Logam Mulia</option>
                     <option value="Berlian">Berlian</option>
                 </select>
 
-                <div id="tambah-berlian-fields" class="hidden space-y-3 bg-[#16191e]/50 p-3 rounded-xl border border-gray-800">
+                <div id="tambah-berlian-fields" class="hidden space-y-3 bg-[#10141c] p-3.5 rounded-2xl border border-cyan-900/40">
                     <div>
-                        <label class="block text-[10px] font-bold text-cyan-400 uppercase mb-1">Crat Berlian (ct)</label>
-                        <input type="number" step="0.01" name="carat" id="tambah-carat" placeholder="Contoh: 0.50" class="w-full bg-[#16191e] border border-cyan-900/60 text-xs text-white p-2.5 rounded-xl outline-none">
+                        <label class="block text-[10px] font-bold text-cyan-400 uppercase mb-1">Carat Berlian (ct)</label>
+                        <input type="number" step="0.01" name="carat" id="tambah-carat" placeholder="Contoh: 0.50" class="input-luxury w-full text-xs text-white p-2.5 rounded-xl">
                     </div>
                     <div>
                         <label class="block text-[10px] font-bold text-cyan-400 uppercase mb-1">Harga Modal Barang (Rp)</label>
-                        <input type="text" name="harga_modal" id="tambah-modal-harga" onkeyup="formatRupiah(this)" placeholder="Rp 5.000.000" class="w-full bg-[#16191e] border border-cyan-900/60 text-xs text-white p-2.5 rounded-xl outline-none font-mono">
+                        <input type="text" name="harga_modal" id="tambah-modal-harga" onkeyup="formatRupiah(this)" placeholder="Rp 5.000.000" class="input-luxury w-full text-xs text-white p-2.5 rounded-xl font-mono">
                     </div>
                 </div>
 
                 <div class="grid grid-cols-3 gap-2">
                     <div id="tambah-karat-box">
-                        <span class="text-[9px] text-gray-500 block mb-1">Karat Emas</span>
-                        <input type="number" name="karat" id="tambah-karat-input" placeholder="Karat" class="w-full bg-[#16191e] border-gray-700 text-xs p-2.5 rounded-xl text-white outline-none">
+                        <span class="text-[9px] text-gray-400 block mb-1">Karat Emas</span>
+                        <input type="number" name="karat" id="tambah-karat-input" placeholder="Karat" class="input-luxury w-full text-xs p-2.5 rounded-xl text-white">
                     </div>
                     <div>
-                        <span class="text-[9px] text-gray-500 block mb-1">Berat (g)</span>
-                        <input type="number" step="0.01" name="berat" placeholder="Berat" required class="w-full bg-[#16191e] border-gray-700 text-xs p-2.5 rounded-xl text-white outline-none">
+                        <span class="text-[9px] text-gray-400 block mb-1">Berat (g)</span>
+                        <input type="number" step="0.01" name="berat" placeholder="Berat" required class="input-luxury w-full text-xs p-2.5 rounded-xl text-white">
                     </div>
                     <div>
-                        <span class="text-[9px] text-gray-500 block mb-1">Jumlah Stok</span>
-                        <input type="number" name="stok" placeholder="Stok" required class="w-full bg-[#16191e] border-gray-700 text-xs p-2.5 rounded-xl text-white outline-none">
+                        <span class="text-[9px] text-gray-400 block mb-1">Jumlah Stok</span>
+                        <input type="number" name="stok" placeholder="Stok" required class="input-luxury w-full text-xs p-2.5 rounded-xl text-white">
                     </div>
                 </div>
-                <div class="flex justify-end space-x-2"><button type="button" onclick="document.getElementById('modal-tambah').classList.add('hidden')" class="bg-gray-800 px-4 py-2 rounded-xl text-xs">Batal</button><button type="submit" class="gold-gradient text-slate-950 px-4 py-2 rounded-xl text-xs font-bold">Simpan</button></div>
+                <div class="flex justify-end space-x-2 pt-2 border-t border-white/[0.06]">
+                    <button type="button" onclick="closeAnimatedModal('modal-tambah')" class="btn-motion bg-white/[0.06] hover:bg-white/[0.12] text-gray-200 px-4 py-2 rounded-xl text-xs font-semibold">Batal</button>
+                    <button type="submit" class="btn-gold px-5 py-2 rounded-xl text-xs font-bold">Simpan</button>
+                </div>
             </form>
         </div>
     </div>
 
-    <div id="modal-edit" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-        <div class="bg-[#111419] border border-gray-800 p-6 rounded-3xl w-full max-w-md text-left">
-            <h3 class="text-base font-bold mb-4 text-white"> Edit Data Produk </h3>
+    <div id="modal-edit" class="modal-backdrop hidden fixed inset-0 bg-black/75 backdrop-blur-md flex items-center justify-center p-4 z-50">
+        <div class="modal-panel dark-card p-6 rounded-3xl w-full max-w-md text-left border-[#e5c07b]/20">
+            <h3 class="text-base font-bold mb-4 text-white">Edit Data Produk</h3>
             <form action="" method="POST" class="space-y-4">
                 <input type="hidden" name="crud_action" value="edit">
                 <input type="hidden" name="id" id="edit-id">
-                
+
                 <div>
-                    <label class="block text-[10px] text-gray-500 font-bold uppercase mb-1">Kode SKU (Permanen)</label>
-                    <input type="text" name="kode" id="edit-kode" readonly class="w-full bg-gray-900 border border-gray-800 text-xs text-gray-500 p-2.5 rounded-xl outline-none font-mono">
+                    <label class="block text-[10px] text-gray-400 font-bold uppercase mb-1">Kode SKU (Permanen)</label>
+                    <input type="text" name="kode" id="edit-kode" readonly class="w-full bg-white/[0.03] border border-white/[0.06] text-xs text-gray-500 p-2.5 rounded-xl outline-none font-mono">
                 </div>
-                
+
                 <div>
-                    <label class="block text-[10px] text-gray-500 font-bold uppercase mb-1">Nama Produk / Barang</label>
-                    <input type="text" name="nama" id="edit-nama" required class="w-full bg-[#16191e] border border-gray-700 text-xs text-white p-2.5 rounded-xl outline-none font-semibold">
+                    <label class="block text-[10px] text-gray-400 font-bold uppercase mb-1">Nama Produk / Barang</label>
+                    <input type="text" name="nama" id="edit-nama" required class="input-luxury w-full text-xs text-white p-2.5 rounded-xl font-semibold">
                 </div>
-                
+
                 <div>
-                    <label class="block text-[10px] text-gray-500 font-bold uppercase mb-1">Kategori Jenis</label>
-                    <select name="jenis" id="edit-jenis" onchange="toggleCaratInput('edit')" class="w-full bg-[#16191e] border border-gray-700 text-xs text-white p-2.5 rounded-xl outline-none">
+                    <label class="block text-[10px] text-gray-400 font-bold uppercase mb-1">Kategori Jenis</label>
+                    <select name="jenis" id="edit-jenis" onchange="toggleCaratInput('edit')" class="input-luxury w-full text-xs text-white p-2.5 rounded-xl">
                         <option value="Perhiasan">Perhiasan Emas</option>
                         <option value="Logam Mulia">Logam Mulia</option>
                         <option value="Berlian">Berlian</option>
                     </select>
                 </div>
 
-                <div id="edit-berlian-fields" class="hidden space-y-3 bg-[#16191e]/50 p-3 rounded-xl border border-gray-800">
+                <div id="edit-berlian-fields" class="hidden space-y-3 bg-[#10141c] p-3.5 rounded-2xl border border-cyan-900/40">
                     <div>
-                        <label class="block text-[10px] font-bold text-cyan-400 uppercase mb-1">Crat Berlian (ct)</label>
-                        <input type="number" step="0.01" name="carat" id="edit-carat" class="w-full bg-[#16191e] border border-cyan-800 text-xs text-white p-2.5 rounded-xl outline-none">
+                        <label class="block text-[10px] font-bold text-cyan-400 uppercase mb-1">Carat Berlian (ct)</label>
+                        <input type="number" step="0.01" name="carat" id="edit-carat" class="input-luxury w-full text-xs text-white p-2.5 rounded-xl">
                     </div>
                     <div>
                         <label class="block text-[10px] font-bold text-cyan-400 uppercase mb-1">Harga Modal Barang (Rp)</label>
-                        <input type="text" name="harga_modal" id="edit-modal-harga" onkeyup="formatRupiah(this)" class="w-full bg-[#16191e] border border-cyan-800 text-xs text-white p-2.5 rounded-xl outline-none font-mono">
+                        <input type="text" name="harga_modal" id="edit-modal-harga" onkeyup="formatRupiah(this)" class="input-luxury w-full text-xs text-white p-2.5 rounded-xl font-mono">
                     </div>
                 </div>
 
                 <div class="grid grid-cols-3 gap-2">
                     <div id="edit-karat-box">
-                        <span class="text-[9px] text-gray-500 block mb-1">Karat Emas</span>
-                        <input type="number" name="karat" id="edit-karat" class="w-full bg-[#16191e] border-gray-700 text-xs p-2.5 rounded-xl text-white outline-none">
+                        <span class="text-[9px] text-gray-400 block mb-1">Karat Emas</span>
+                        <input type="number" name="karat" id="edit-karat" class="input-luxury w-full text-xs p-2.5 rounded-xl text-white">
                     </div>
                     <div>
-                        <span class="text-[9px] text-gray-500 block mb-1">Berat (g)</span>
-                        <input type="number" step="0.01" name="berat" id="edit-berat" required class="w-full bg-[#16191e] border-gray-700 text-xs p-2.5 rounded-xl text-white outline-none">
+                        <span class="text-[9px] text-gray-400 block mb-1">Berat (g)</span>
+                        <input type="number" step="0.01" name="berat" id="edit-berat" required class="input-luxury w-full text-xs p-2.5 rounded-xl text-white">
                     </div>
                     <div>
-                        <span class="text-[9px] text-gray-500 block mb-1">Jumlah Stok</span>
-                        <input type="number" name="stok" id="edit-stok" required class="w-full bg-[#16191e] border-gray-700 text-xs p-2.5 rounded-xl text-white outline-none">
+                        <span class="text-[9px] text-gray-400 block mb-1">Jumlah Stok</span>
+                        <input type="number" name="stok" id="edit-stok" required class="input-luxury w-full text-xs p-2.5 rounded-xl text-white">
                     </div>
                 </div>
 
-                <div class="flex items-center space-x-2 bg-[#16191e] p-3 rounded-xl border border-gray-800 mt-2">
-                    <input type="checkbox" name="perlu_restock" id="edit-restock" value="1" class="w-4 h-4 rounded bg-[#0d0f12] border-gray-700 text-amber-500 accent-amber-500 focus:ring-0">
-                    <label for="edit-restock" class="text-xs text-gray-400 font-semibold cursor-pointer select-none">Tandai barang ini Perlu Re-stock di Dashboard</label>
+                <div class="flex items-center space-x-2.5 bg-[#0f131a] p-3 rounded-2xl border border-white/[0.06] mt-2">
+                    <input type="checkbox" name="perlu_restock" id="edit-restock" value="1" class="w-4 h-4 rounded accent-[#c49746]">
+                    <label for="edit-restock" class="text-xs text-gray-300 font-medium cursor-pointer select-none">Tandai barang ini Perlu Re-stock di Dashboard</label>
                 </div>
 
-                <div class="flex justify-end space-x-2 pt-2"><button type="button" onclick="document.getElementById('modal-edit').classList.add('hidden')" class="bg-gray-800 px-4 py-2 rounded-xl text-xs">Batal</button><button type="submit" class="gold-gradient text-slate-950 px-4 py-2 rounded-xl text-xs font-bold">Simpan Perubahan</button></div>
+                <div class="flex justify-end space-x-2 pt-2 border-t border-white/[0.06]">
+                    <button type="button" onclick="closeAnimatedModal('modal-edit')" class="btn-motion bg-white/[0.06] hover:bg-white/[0.12] text-gray-200 px-4 py-2 rounded-xl text-xs font-semibold">Batal</button>
+                    <button type="submit" class="btn-gold px-5 py-2 rounded-xl text-xs font-bold">Simpan Perubahan</button>
+                </div>
             </form>
         </div>
     </div>
 
-    <div id="modal-terjual" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-        <div class="bg-[#111419] border border-emerald-900 p-6 rounded-3xl w-full max-w-sm text-left">
-            <h3 class="text-base font-bold mb-1 text-white flex items-center gap-2"> Konfirmasi Barang Terjual</h3>
-            <p class="text-[11px] text-gray-500 mb-4">Data ini otomatis memotong stok gudang & tersinkron ke riwayat kasir.</p>
-            
+    <div id="modal-terjual" class="modal-backdrop hidden fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 z-50">
+        <div class="modal-panel dark-card border-emerald-800/60 p-6 rounded-3xl w-full max-w-sm text-left">
+            <h3 class="text-base font-bold mb-1 text-white">Konfirmasi Barang Terjual</h3>
+            <p class="text-[11px] text-gray-400 mb-4">Data ini otomatis memotong stok gudang & tersinkron ke riwayat kasir.</p>
+
             <form action="" method="POST" class="space-y-4">
                 <input type="hidden" name="crud_action" value="proses_terjual">
                 <input type="hidden" name="terjual_id" id="terjual-id">
-                
-                <div>
+
+                <div class="bg-[#0f131a] p-3.5 rounded-2xl border border-white/[0.06]">
                     <span class="text-[10px] text-gray-500 uppercase font-bold">Nama Produk Terpilih</span>
                     <div id="terjual-nama" class="text-sm font-bold text-white mt-0.5"></div>
                     <div id="terjual-sku" class="text-[10px] text-emerald-400 font-mono mt-0.5"></div>
@@ -365,23 +373,23 @@ bootstrap_stok_from_db();
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-[10px] text-gray-500 font-bold uppercase mb-1">Jumlah Keluar (Pcs)</label>
-                        <input type="number" name="terjual_qty" id="terjual-qty" value="1" min="1" required class="w-full bg-[#16191e] border border-gray-700 text-xs text-white p-2.5 rounded-xl outline-none">
+                        <label class="block text-[10px] text-gray-400 font-bold uppercase mb-1">Jumlah Keluar (Pcs)</label>
+                        <input type="number" name="terjual_qty" id="terjual-qty" value="1" min="1" required class="input-luxury w-full text-xs text-white p-2.5 rounded-xl">
                     </div>
                     <div>
-                        <label class="block text-[10px] text-gray-500 font-bold uppercase mb-1">Sisa Stok Toko</label>
-                        <input type="text" id="terjual-stok-max" readonly class="w-full bg-gray-900 border border-gray-800 text-xs text-gray-500 p-2.5 rounded-xl outline-none">
+                        <label class="block text-[10px] text-gray-400 font-bold uppercase mb-1">Sisa Stok Toko</label>
+                        <input type="text" id="terjual-stok-max" readonly class="w-full bg-white/[0.03] border border-white/[0.06] text-xs text-gray-400 p-2.5 rounded-xl outline-none">
                     </div>
                 </div>
 
                 <div>
-                    <label class="block text-[10px] text-gray-500 font-bold uppercase mb-1">Total Harga Jual Riil (Rp)</label>
-                    <input type="text" name="terjual_total_harga" onkeyup="formatRupiah(this)" placeholder="Masukkan nominal deal" required class="w-full bg-[#16191e] border border-emerald-800 text-xs text-emerald-400 font-bold p-3 rounded-xl outline-none">
+                    <label class="block text-[10px] text-gray-400 font-bold uppercase mb-1">Total Harga Jual Riil (Rp)</label>
+                    <input type="text" name="terjual_total_harga" onkeyup="formatRupiah(this)" placeholder="Masukkan nominal deal" required class="input-luxury w-full text-xs text-emerald-300 font-bold p-3 rounded-xl">
                 </div>
 
-                <div class="flex justify-end space-x-2 pt-2">
-                    <button type="button" onclick="document.getElementById('modal-terjual').classList.add('hidden')" class="bg-gray-800 text-white px-4 py-2 rounded-xl text-xs">Batal</button>
-                    <button type="submit" class="bg-emerald-600 text-slate-950 px-5 py-2 rounded-xl text-xs font-bold transition hover:bg-emerald-500">Konfirmasi Keluar</button>
+                <div class="flex justify-end space-x-2 pt-2 border-t border-white/[0.06]">
+                    <button type="button" onclick="closeAnimatedModal('modal-terjual')" class="btn-motion bg-white/[0.06] hover:bg-white/[0.12] text-gray-200 px-4 py-2 rounded-xl text-xs font-semibold">Batal</button>
+                    <button type="submit" class="btn-motion btn-emerald px-5 py-2 rounded-xl text-xs font-bold">Konfirmasi Keluar</button>
                 </div>
             </form>
         </div>
@@ -395,10 +403,13 @@ bootstrap_stok_from_db();
         const semuaTombol = document.getElementsByClassName('tab-btn');
         for (let btn of semuaTombol) {
             btn.classList.remove('tab-active', 'text-gray-300');
-            btn.classList.add('text-gray-500');
+            btn.classList.add('text-gray-400');
         }
         elemenTombol.classList.add('tab-active');
-        elemenTombol.classList.remove('text-gray-500');
+        elemenTombol.classList.remove('text-gray-400');
+        if (window.updateTabSlider) {
+            window.updateTabSlider(elemenTombol);
+        }
         filterData();
     }
 
@@ -463,7 +474,7 @@ bootstrap_stok_from_db();
             document.getElementById('edit-carat').value = item.carat ? item.carat : '';
             document.getElementById('edit-modal-harga').value = item.harga_modal ? formatAngkaRaw(item.harga_modal) : '';
         }
-        document.getElementById('modal-edit').classList.remove('hidden');
+        openAnimatedModal('modal-edit');
     }
 
     function openTerjualModal(item) {
@@ -473,7 +484,7 @@ bootstrap_stok_from_db();
         document.getElementById('terjual-stok-max').value = item.stok + " Pcs Tersedia";
         document.getElementById('terjual-qty').max = item.stok;
         document.getElementById('terjual-qty').value = 1;
-        document.getElementById('modal-terjual').classList.remove('hidden');
+        openAnimatedModal('modal-terjual');
     }
 
     function formatAngkaRaw(angka) {

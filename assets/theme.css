@@ -1,0 +1,516 @@
+/* ==========================================================================
+   TOKO EMAS SINGGALANG JAYA - LUXURY DARK GOLD THEME & MOTION SYSTEM
+   ========================================================================== */
+
+@view-transition {
+    navigation: auto;
+}
+
+:root {
+    --bg-canvas: #090b0f;
+    --bg-surface: #12161d;
+    --bg-surface-elevated: #171c25;
+    --bg-input: #0d1016;
+    --border-subtle: rgba(255, 255, 255, 0.06);
+    --border-gold: rgba(229, 192, 123, 0.28);
+    --gold-light: #f3d9a4;
+    --gold-primary: #e5c07b;
+    --gold-deep: #c49746;
+    --gold-dark: #9a7432;
+    --text-primary: #f8fafc;
+    --text-muted: #94a3b8;
+
+    --motion-instant: 80ms;
+    --motion-fast: 160ms;
+    --motion-normal: 260ms;
+    --motion-slow: 420ms;
+    --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Base Canvas & Ambient Luxury Lighting */
+html {
+    scroll-behavior: smooth;
+    color-scheme: dark;
+}
+
+body {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--bg-canvas);
+    background-image:
+        radial-gradient(ellipse 80% 50% at 85% -10%, rgba(196, 151, 70, 0.11), transparent 60%),
+        radial-gradient(ellipse 60% 45% at 10% 105%, rgba(229, 192, 123, 0.06), transparent 60%);
+    background-attachment: fixed;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+}
+
+.font-display {
+    font-family: 'Playfair Display', Georgia, serif;
+}
+
+.tabular-nums {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Custom Sleek Scrollbar */
+::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+}
+::-webkit-scrollbar-track {
+    background: #0a0d12;
+}
+::-webkit-scrollbar-thumb {
+    background: #232936;
+    border-radius: 9999px;
+    transition: background var(--motion-fast) ease;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(229, 192, 123, 0.45);
+}
+
+/* Elevated Dark Luxury Card */
+.dark-card {
+    background: linear-gradient(180deg, rgba(24, 29, 38, 0.92) 0%, rgba(17, 21, 28, 0.96) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.065);
+    box-shadow:
+        0 10px 30px -12px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    transition:
+        transform var(--motion-normal) var(--ease-smooth),
+        border-color var(--motion-normal) var(--ease-smooth),
+        box-shadow var(--motion-normal) var(--ease-smooth);
+}
+
+.card-interactive:hover {
+    transform: translateY(-3px);
+    border-color: rgba(229, 192, 123, 0.28);
+    box-shadow:
+        0 18px 36px -14px rgba(0, 0, 0, 0.78),
+        0 0 24px -8px rgba(196, 151, 70, 0.18),
+        inset 0 1px 0 rgba(229, 192, 123, 0.14);
+}
+
+/* Gold Gradient & Metallic Sheen Button */
+.gold-gradient {
+    background: linear-gradient(135deg, #f1d396 0%, #e5c07b 45%, #c49746 100%);
+}
+
+.btn-gold {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #f3d79e 0%, #e5c07b 45%, #c49746 100%);
+    color: #090b0f;
+    box-shadow:
+        0 8px 20px -6px rgba(196, 151, 70, 0.42),
+        inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    transition:
+        transform var(--motion-fast) var(--ease-spring),
+        box-shadow var(--motion-normal) var(--ease-smooth),
+        filter var(--motion-fast) ease;
+    cursor: pointer;
+}
+
+.btn-gold::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -130%;
+    width: 65%;
+    height: 100%;
+    background: linear-gradient(
+        115deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.48) 50%,
+        transparent 100%
+    );
+    transform: skewX(-22deg);
+    transition: left 620ms var(--ease-smooth);
+    pointer-events: none;
+}
+
+.btn-gold:hover {
+    transform: translateY(-2px);
+    box-shadow:
+        0 14px 28px -8px rgba(229, 192, 123, 0.55),
+        0 0 20px rgba(229, 192, 123, 0.25),
+        inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    filter: brightness(1.04);
+}
+
+.btn-gold:hover::before {
+    left: 150%;
+}
+
+.btn-gold:active {
+    transform: translateY(0) scale(0.97);
+    box-shadow: 0 4px 12px -4px rgba(196, 151, 70, 0.4);
+    transition-duration: var(--motion-instant);
+}
+
+/* Tactile Motion Buttons (Secondary / Emerald / Danger / Ghost) */
+.btn-motion {
+    position: relative;
+    overflow: hidden;
+    transition:
+        transform var(--motion-fast) var(--ease-spring),
+        background-color var(--motion-fast) ease,
+        border-color var(--motion-fast) ease,
+        color var(--motion-fast) ease,
+        box-shadow var(--motion-normal) var(--ease-smooth);
+    cursor: pointer;
+}
+
+.btn-motion:hover {
+    transform: translateY(-1.5px);
+}
+
+.btn-motion:active {
+    transform: translateY(0) scale(0.96);
+    transition-duration: var(--motion-instant);
+}
+
+.btn-emerald {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: #03150e;
+    box-shadow: 0 8px 20px -6px rgba(16, 185, 129, 0.4);
+}
+
+.btn-emerald:hover {
+    box-shadow: 0 12px 24px -6px rgba(16, 185, 129, 0.55);
+    filter: brightness(1.06);
+}
+
+.btn-danger-soft {
+    background: rgba(127, 29, 29, 0.42);
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    color: #fca5a5;
+}
+
+.btn-danger-soft:hover {
+    background: rgba(185, 28, 28, 0.72);
+    border-color: rgba(248, 113, 113, 0.65);
+    color: #ffffff;
+    box-shadow: 0 8px 18px -6px rgba(239, 68, 68, 0.45);
+}
+
+/* Click Ripple Effect */
+.btn-ripple-wave {
+    position: absolute;
+    border-radius: 9999px;
+    transform: scale(0);
+    background: rgba(255, 255, 255, 0.35);
+    pointer-events: none;
+    animation: rippleExpand 520ms var(--ease-smooth) forwards;
+}
+
+@keyframes rippleExpand {
+    to {
+        transform: scale(3.2);
+        opacity: 0;
+    }
+}
+
+/* Sidebar Navigation Animations */
+.sidebar-shell {
+    background: linear-gradient(180deg, #0b0e14 0%, #080a0f 100%);
+    border-right: 1px solid rgba(229, 192, 123, 0.08);
+    box-shadow: 6px 0 32px rgba(0, 0, 0, 0.45);
+}
+
+.nav-item {
+    position: relative;
+    margin: 0 12px;
+    border-radius: 14px;
+    transition:
+        color var(--motion-fast) ease,
+        background-color var(--motion-normal) var(--ease-smooth),
+        transform var(--motion-fast) var(--ease-smooth),
+        border-color var(--motion-normal) ease;
+    border: 1px solid transparent;
+}
+
+.nav-item::before {
+    content: "";
+    position: absolute;
+    left: -12px;
+    top: 50%;
+    width: 3.5px;
+    height: 0;
+    border-radius: 0 9999px 9999px 0;
+    background: linear-gradient(180deg, #f3d9a4, #c49746);
+    box-shadow: 0 0 12px rgba(229, 192, 123, 0.75);
+    transform: translateY(-50%);
+    opacity: 0;
+    transition:
+        height var(--motion-normal) var(--ease-spring),
+        opacity var(--motion-fast) ease;
+}
+
+.nav-item:hover {
+    background: rgba(255, 255, 255, 0.035);
+    transform: translateX(4px);
+}
+
+.nav-item:hover .nav-icon {
+    transform: scale(1.1);
+}
+
+.nav-item:active {
+    transform: translateX(2px) scale(0.98);
+}
+
+.nav-item.nav-active {
+    background: linear-gradient(90deg, rgba(196, 151, 70, 0.16) 0%, rgba(196, 151, 70, 0.03) 100%);
+    border-color: rgba(229, 192, 123, 0.22);
+    color: var(--gold-primary);
+    box-shadow: inset 0 1px 0 rgba(229, 192, 123, 0.12);
+}
+
+.nav-item.nav-active::before {
+    height: 62%;
+    opacity: 1;
+}
+
+.nav-icon {
+    transition: transform var(--motion-normal) var(--ease-spring), color var(--motion-fast) ease;
+}
+
+/* Diamond Logo Subtle Ambient Glow */
+.brand-emblem {
+    position: relative;
+    background: radial-gradient(circle at 30% 25%, rgba(229, 192, 123, 0.18), rgba(20, 24, 31, 0.9) 70%);
+    border: 1px solid rgba(229, 192, 123, 0.34);
+    box-shadow:
+        0 0 24px rgba(196, 151, 70, 0.18),
+        inset 0 1px 2px rgba(255, 255, 255, 0.15);
+    transition: transform var(--motion-normal) var(--ease-spring), box-shadow var(--motion-normal) ease;
+}
+
+.brand-emblem:hover {
+    transform: scale(1.06) rotate(-3deg);
+    box-shadow: 0 0 32px rgba(229, 192, 123, 0.32);
+}
+
+/* Animated Sliding Category Tabs */
+.tab-track {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px;
+    border-radius: 16px;
+    background: rgba(15, 19, 26, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.tab-slider {
+    position: absolute;
+    top: 5px;
+    bottom: 5px;
+    left: 0;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(229, 192, 123, 0.22), rgba(196, 151, 70, 0.1));
+    border: 1px solid rgba(229, 192, 123, 0.38);
+    box-shadow: 0 4px 14px -4px rgba(196, 151, 70, 0.35);
+    transition:
+        transform 320ms var(--ease-spring),
+        width 320ms var(--ease-spring);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.tab-track .tab-btn {
+    position: relative;
+    z-index: 1;
+    border: none !important;
+    background: transparent !important;
+    border-radius: 12px;
+    transition: color var(--motion-fast) ease, transform var(--motion-fast) var(--ease-spring);
+}
+
+.tab-track .tab-btn:active {
+    transform: scale(0.96);
+}
+
+.tab-track .tab-btn.tab-active {
+    color: #f3d9a4 !important;
+}
+
+/* Input Polish */
+.input-luxury {
+    background-color: var(--bg-input);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    transition:
+        border-color var(--motion-fast) ease,
+        box-shadow var(--motion-normal) var(--ease-smooth),
+        background-color var(--motion-fast) ease;
+}
+
+.input-luxury:focus {
+    border-color: var(--gold-deep);
+    box-shadow: 0 0 0 3px rgba(196, 151, 70, 0.16);
+    background-color: #10141c;
+    outline: none;
+}
+
+/* Focus Visible Accessibility */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+    outline: 2px solid var(--gold-primary);
+    outline-offset: 2px;
+}
+
+/* Page & Staggered Card Entrance Animations */
+.page-enter {
+    animation: pageFadeRise 380ms var(--ease-smooth) both;
+}
+
+.page-leaving {
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 150ms ease, transform 150ms ease;
+}
+
+.stagger-item {
+    opacity: 0;
+    transform: translateY(12px);
+    animation: itemReveal 420ms var(--ease-smooth) forwards;
+    animation-delay: calc(var(--stagger-index, 0) * 45ms);
+}
+
+@keyframes pageFadeRise {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes itemReveal {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Modal Backdrop & Panel Spring Transitions */
+.modal-backdrop {
+    opacity: 0;
+    transition: opacity 220ms var(--ease-smooth);
+}
+
+.modal-backdrop.modal-open {
+    opacity: 1;
+}
+
+.modal-backdrop .modal-panel {
+    opacity: 0;
+    transform: translateY(12px) scale(0.95);
+    transition:
+        opacity 240ms var(--ease-smooth),
+        transform 280ms var(--ease-spring);
+}
+
+.modal-backdrop.modal-open .modal-panel {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+/* Table Row Hover Micro-Interaction */
+.table-row-interactive {
+    transition: background-color var(--motion-fast) ease, transform var(--motion-fast) ease;
+}
+
+.table-row-interactive:hover {
+    background-color: rgba(229, 192, 123, 0.045);
+}
+
+/* Live Price Update Highlight Flash */
+.price-flash {
+    animation: goldPulseFlash 480ms var(--ease-smooth);
+}
+
+@keyframes goldPulseFlash {
+    0% {
+        color: #fff6db;
+        text-shadow: 0 0 14px rgba(229, 192, 123, 0.8);
+    }
+    100% {
+        text-shadow: none;
+    }
+}
+
+/* QR Scanner Animated Laser Sweep */
+.scan-laser-beam {
+    animation: laserSweep 2.1s ease-in-out infinite;
+}
+
+@keyframes laserSweep {
+    0%, 100% {
+        transform: translateY(-28px);
+        opacity: 0.75;
+    }
+    50% {
+        transform: translateY(28px);
+        opacity: 1;
+    }
+}
+
+/* QR Canvas Reveal */
+.qr-pop-in {
+    animation: qrPopIn 340ms var(--ease-spring) both;
+}
+
+@keyframes qrPopIn {
+    from {
+        opacity: 0;
+        transform: scale(0.86);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* Login Ambient Breathing Orb */
+.ambient-orb {
+    animation: orbFloat 9s ease-in-out infinite;
+}
+
+@keyframes orbFloat {
+    0%, 100% {
+        transform: translate(0, 0) scale(1);
+        opacity: 0.55;
+    }
+    50% {
+        transform: translate(12px, -14px) scale(1.08);
+        opacity: 0.85;
+    }
+}
+
+/* Reduced Motion Respect */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+    .stagger-item {
+        opacity: 1;
+        transform: none;
+    }
+}

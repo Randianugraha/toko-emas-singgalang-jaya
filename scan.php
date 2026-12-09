@@ -51,83 +51,78 @@ while ($row_p = mysqli_fetch_assoc($res_produk)) {
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <title>Scan & Buat QR Code - Toko Emas Sianggalang Jaya</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-    
+    <title>Scan & Buat QR Code - Toko Emas Singgalang Jaya</title>
+    <?= render_head_assets(); ?>
+
     <script src="https://unpkg.com/html5-qrcode"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
     <style>
-        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #0d0f12; } 
-        .dark-card { background-color: #16191e; border: 1px solid #22272f; } 
-        .gold-gradient { background: linear-gradient(135deg, #e5c07b 0%, #c49746 100%); }
-        
         #reader { width: 100% !important; border: none !important; background-color: transparent !important; }
         #reader video { object-fit: cover !important; width: 100% !important; border-radius: 1rem; min-height: 300px; }
     </style>
 </head>
 <body class="text-gray-300 min-h-screen flex">
     <?= render_sidebar('scan'); ?>
-    
-    <main class="flex-grow p-8 space-y-8 overflow-y-auto max-w-6xl mx-auto">
-        <div>
-            <h1 class="text-2xl font-bold text-white tracking-tight">Fitur QR Code Smart</h1>
-            <p class="text-[11px] text-gray-500 mt-1">Scan kode barang via kamera atau pilih produk untuk menghasilkan label QR cetak.</p>
+
+    <main class="page-enter flex-grow p-8 space-y-7 overflow-y-auto max-w-6xl mx-auto">
+        <div class="pb-2 border-b border-white/[0.06]">
+            <h1 class="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight">Fitur QR Code Smart</h1>
+            <p class="text-xs text-gray-400 mt-1">Scan kode barang via kamera atau pilih produk untuk menghasilkan label QR cetak.</p>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            
-            <div class="dark-card p-6 rounded-3xl flex flex-col justify-between space-y-4">
+        <div class="stagger-group grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+            <div class="dark-card card-interactive stagger-item p-6 rounded-3xl flex flex-col justify-between space-y-4">
                 <div>
                     <h3 class="text-base font-bold text-white mb-1">Scan QR / Barcode Barang</h3>
-                    <p class="text-[11px] text-gray-500 mb-4">Pilih kamera aktif lalu tekan "START".</p>
-                    
+                    <p class="text-xs text-gray-400 mb-4">Pilih kamera aktif lalu tekan "START".</p>
+
                     <div class="space-y-3">
                         <div class="flex gap-2">
-                            <select id="camera-select" class="flex-grow bg-[#111419] border border-gray-800 text-xs text-white p-2.5 rounded-xl outline-none focus:border-[#c49746]">
+                            <select id="camera-select" class="input-luxury flex-grow text-xs text-white p-2.5 rounded-xl">
                                 <option value="">Mendeteksi kamera perangkat...</option>
                             </select>
-                            <button onclick="startScanning()" id="btn-toggle-scan" class="bg-emerald-700 hover:bg-emerald-600 text-slate-950 px-5 py-2 rounded-xl text-xs font-bold transition">START</button>
+                            <button onclick="startScanning()" id="btn-toggle-scan" class="btn-motion btn-emerald px-5 py-2.5 rounded-xl text-xs font-bold tracking-wider">START</button>
                         </div>
-                        
-                        <div class="relative w-full min-h-[300px] mx-auto overflow-hidden rounded-2xl border border-gray-800 bg-[#111419] flex items-center justify-center p-2">
+
+                        <div class="relative w-full min-h-[300px] mx-auto overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0d1016] flex items-center justify-center p-2">
                             <div id="reader"></div>
-                            
-                            <div id="scan-laser" class="hidden absolute inset-x-0 top-1/2 -translate-y-1/2 border border-dashed border-[#e5c07b]/30 mx-8 h-16 rounded-lg pointer-events-none animate-pulse">
-                                <div class="w-full h-0.5 bg-[#e5c07b] shadow-[0_0_10px_#e5c07b] absolute top-1/2 left-0 -translate-y-1/2"></div>
+
+                            <div id="scan-laser" class="hidden absolute inset-x-0 top-1/2 -translate-y-1/2 border border-dashed border-[#e5c07b]/35 mx-8 h-20 rounded-xl pointer-events-none">
+                                <div class="scan-laser-beam w-full h-0.5 bg-[#f3d9a4] shadow-[0_0_14px_#e5c07b] absolute top-1/2 left-0"></div>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <div id="container-informasi" class="p-4 bg-[#111419] border border-gray-800 rounded-xl space-y-2">
-                    <p class="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Hasil Pemindaian SKU:</p>
+                <div id="container-informasi" class="p-4 bg-[#0d1016] border border-white/[0.07] rounded-2xl space-y-2">
+                    <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Hasil Pemindaian SKU:</p>
                     <div id="scan-result" class="text-xs font-mono text-gray-500 italic">Belum ada barcode/QR yang dipindai...</div>
-                    
-                    <div id="product-details" class="hidden pt-2 border-t border-gray-800/60 grid grid-cols-2 gap-2 text-xs">
+
+                    <div id="product-details" class="hidden pt-2.5 border-t border-white/[0.07] grid grid-cols-2 gap-2.5 text-xs">
                         <div class="col-span-2"><span class="text-gray-500">Nama Produk:</span> <b id="p-nama" class="text-white"></b></div>
                         <div><span class="text-gray-500">Karat Emas:</span> <b id="p-karat" class="text-[#e5c07b]"></b></div>
-                        <div><span class="text-gray-500">Berat Barang:</span> <b id="p-berat" class="text-gray-300"></b></div>
+                        <div><span class="text-gray-500">Berat Barang:</span> <b id="p-berat" class="text-gray-200"></b></div>
                         <div><span class="text-gray-500">Carat Berlian:</span> <b id="p-carat" class="text-cyan-400"></b></div>
                         <div><span class="text-gray-500">Sisa Stok Gudang:</span> <b id="p-stok" class="text-emerald-400"></b></div>
                     </div>
                 </div>
             </div>
 
-            <div class="dark-card p-6 rounded-3xl flex flex-col justify-between space-y-6">
+            <div class="dark-card card-interactive stagger-item p-6 rounded-3xl flex flex-col justify-between space-y-6">
                 <div>
                     <h3 class="text-base font-bold text-white mb-1">Buat QR Code dari Database</h3>
-                    <p class="text-[11px] text-gray-500 mb-4">Pilih produk terdaftar untuk membuat gambar label QR secara otomatis.</p>
-                    
-                    <div class="space-y-3">
+                    <p class="text-xs text-gray-400 mb-4">Pilih produk terdaftar untuk membuat gambar label QR secara otomatis.</p>
+
+                    <div class="space-y-3.5">
                         <div>
-                            <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Pilih Produk Toko</label>
-                            <select id="qr-product-select" class="w-full bg-[#111419] border border-gray-800 text-xs text-white p-3 rounded-xl focus:border-[#c49746] outline-none font-medium">
+                            <label class="block text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">Pilih Produk Toko</label>
+                            <select id="qr-product-select" class="input-luxury w-full text-xs text-white p-3 rounded-xl font-medium">
                                 <option value="">-- Pilih SKU / Nama Produk --</option>
                                 <?php foreach($list_produk as $p): ?>
-                                    <option value="<?= htmlspecialchars($p['sku']) ?>" 
-                                            data-nama="<?= htmlspecialchars($p['nama_barang']) ?>" 
+                                    <option value="<?= htmlspecialchars($p['sku']) ?>"
+                                            data-nama="<?= htmlspecialchars($p['nama_barang']) ?>"
                                             data-berat="<?= number_format($p['berat'], 2) ?> g"
                                             data-jenis="<?= htmlspecialchars($p['nama_kategori']) ?>"
                                             data-carat="<?= (float)$p['carat_berlian'] > 0 ? number_format($p['carat_berlian'], 2).' ct' : '' ?>">
@@ -136,16 +131,16 @@ while ($row_p = mysqli_fetch_assoc($res_produk)) {
                                 <?php endforeach; ?>
                             </select>
                         </div>
-                        <button onclick="generateQRCodeWithText()" class="w-full gold-gradient text-slate-950 p-2.5 rounded-xl font-bold text-xs transition uppercase hover:opacity-90">Hasilkan Label QR</button>
+                        <button onclick="generateQRCodeWithText()" class="btn-gold w-full p-3 rounded-2xl font-bold text-xs uppercase tracking-[0.14em]">Hasilkan Label QR</button>
                     </div>
                 </div>
 
-                <div class="flex flex-col items-center justify-center p-6 bg-[#111419] border border-dashed border-gray-800 rounded-2xl min-h-[260px] space-y-4">
+                <div class="flex flex-col items-center justify-center p-6 bg-[#0d1016] border border-dashed border-white/[0.1] rounded-2xl min-h-[260px] space-y-4">
                     <div id="qrcode" class="hidden"></div>
-                    <canvas id="qr-canvas" class="p-3 bg-white rounded-xl hidden shadow-md"></canvas>
-                    <p id="qr-placeholder" class="text-xs text-gray-600 text-center">Label QR Code akan muncul di sini setelah produk dipilih.</p>
-                    
-                    <button id="btn-download" onclick="downloadQRLabel()" class="hidden bg-slate-800 hover:bg-slate-700 text-amber-400 border border-amber-500/20 px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2">
+                    <canvas id="qr-canvas" class="p-3 bg-white rounded-2xl hidden shadow-xl shadow-black/40"></canvas>
+                    <p id="qr-placeholder" class="text-xs text-gray-500 text-center">Label QR Code akan muncul di sini setelah produk dipilih.</p>
+
+                    <button id="btn-download" onclick="downloadQRLabel()" class="btn-motion hidden bg-[#1b202b] hover:bg-[#232a38] text-[#f3d9a4] border border-[#e5c07b]/30 px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
                         UNDUH DATA QR (.PNG)
                     </button>
@@ -202,7 +197,7 @@ while ($row_p = mysqli_fetch_assoc($res_produk)) {
                 html5QrCode.stop().then(() => {
                     kameraSedangAktif = false;
                     btnUtama.innerText = "START";
-                    btnUtama.className = "bg-emerald-700 hover:bg-emerald-600 text-slate-950 px-5 py-2 rounded-xl text-xs font-bold transition";
+                    btnUtama.className = "btn-motion btn-emerald px-5 py-2.5 rounded-xl text-xs font-bold tracking-wider";
                     laserLine.classList.add('hidden');
                     document.getElementById('reader').innerHTML = ""; // Bersihkan kontainer video
                 }).catch(err => console.error("Gagal menghentikan kamera:", err));
@@ -247,7 +242,7 @@ while ($row_p = mysqli_fetch_assoc($res_produk)) {
             ).then(() => {
                 kameraSedangAktif = true;
                 btnUtama.innerText = "STOP";
-                btnUtama.className = "bg-red-700 hover:bg-red-600 text-white px-5 py-2 rounded-xl text-xs font-bold transition";
+                btnUtama.className = "btn-motion bg-red-600 hover:bg-red-500 text-white px-5 py-2.5 rounded-xl text-xs font-bold tracking-wider shadow-lg shadow-red-900/40";
                 laserLine.classList.remove('hidden');
             }).catch(err => {
                 console.error("Gagal membuka kamera:", err);
@@ -348,7 +343,9 @@ while ($row_p = mysqli_fetch_assoc($res_produk)) {
             }
 
             document.getElementById("qr-placeholder").classList.add("hidden");
-            canvas.classList.remove("hidden");
+            canvas.classList.remove("hidden", "qr-pop-in");
+            void canvas.offsetWidth;
+            canvas.classList.add("qr-pop-in");
             document.getElementById("btn-download").classList.remove("hidden");
         }, 150);
     }

@@ -52,67 +52,70 @@ $terakhir_update = isset($data_harga['updated_at']) ? date('d-m-Y H:i:s', strtot
 <head>
     <meta charset="UTF-8">
     <title>Harga Harian - Singgalang Jaya</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-    <style>
-        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #0d0f12; } 
-        .dark-card { background-color: #16191e; border: 1px solid #22272f; } 
-        .gold-gradient { background: linear-gradient(135deg, #e5c07b 0%, #c49746 100%); }
-    </style>
+    <?= render_head_assets(); ?>
 </head>
 <body class="text-gray-300 min-h-screen flex">
     <?= render_sidebar('harga'); ?>
-    
-    <main class="flex-grow p-8 space-y-6 max-w-5xl mx-auto">
+
+    <main class="page-enter flex-grow p-8 space-y-6 max-w-5xl mx-auto">
+        <div class="pb-2 border-b border-white/[0.06]">
+            <h1 class="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight">Harga Emas Harian</h1>
+            <p class="text-xs text-gray-400 mt-1">Atur acuan harga 24K harian untuk menghitung seluruh harga kadar perhiasan secara otomatis.</p>
+        </div>
+
         <?php if(!empty($success_message)): ?>
-            <div class="bg-emerald-950/40 border border-emerald-800 text-emerald-400 p-4 rounded-xl text-sm"><?= $success_message ?></div>
+            <div class="bg-emerald-950/50 border border-emerald-700/70 text-emerald-300 p-4 rounded-2xl text-sm font-medium"><?= htmlspecialchars($success_message) ?></div>
         <?php endif; ?>
         <?php if(!empty($error_message)): ?>
-            <div class="bg-red-950/40 border border-red-800 text-red-400 p-4 rounded-xl text-sm"><?= $error_message ?></div>
+            <div class="bg-red-950/50 border border-red-800/70 text-red-300 p-4 rounded-2xl text-sm font-medium"><?= htmlspecialchars($error_message) ?></div>
         <?php endif; ?>
 
         <form action="" method="POST" class="space-y-6">
-            <div class="dark-card p-6 rounded-3xl">
-                <h3 class="text-lg font-bold text-white mb-2">Harga Emas Terkini</h3>
-                <p class="text-xs text-gray-500 mb-6">Terakhir diperbarui: <?= $terakhir_update ?></p>
-                
+            <div class="dark-card card-interactive p-6 rounded-3xl">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+                    <div>
+                        <h3 class="text-base font-bold text-white">Harga Emas Terkini</h3>
+                        <p class="text-xs text-gray-400 mt-0.5">Terakhir diperbarui: <span class="text-[#e5c07b] font-medium tabular-nums"><?= $terakhir_update ?></span></p>
+                    </div>
+                    <span class="text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-[#e5c07b]/10 text-[#f3d9a4] border border-[#e5c07b]/25 w-fit">Sinkronisasi Otomatis</span>
+                </div>
+
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Harga Per Gram Toko (24K - Rp / Gram) <span class="text-[#e5c07b]"> Harga Hari ini</span></label>
-                        <input type="text" id="harga_beli" name="harga_beli" onkeyup="formatRupiah(this); hitungOtomatisPerhiasan();" value="<?= number_format($harga_beli_skrg, 0, ',', '.') ?>" class="w-full bg-[#111419] border border-gray-800 text-sm text-white p-3 rounded-xl font-bold focus:border-[#c49746] outline-none">
+                        <label class="block text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">Harga Per Gram Toko (24K - Rp / Gram) <span class="text-[#e5c07b]">• Hari Ini</span></label>
+                        <input type="text" id="harga_beli" name="harga_beli" onkeyup="formatRupiah(this); hitungOtomatisPerhiasan();" value="<?= number_format($harga_beli_skrg, 0, ',', '.') ?>" class="input-luxury w-full text-sm text-white p-3.5 rounded-2xl font-bold tabular-nums">
                     </div>
                     <div>
-                        <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Harga Logam Mulia Antam (Rp / Gram)</label>
-                        <input type="text" id="harga_logam_mulia_antam" name="harga_logam_mulia_antam" onkeyup="formatRupiah(this);" value="<?= number_format($harga_lm_skrg, 0, ',', '.') ?>" class="w-full bg-[#111419] border border-gray-800 text-sm text-white p-3 rounded-xl font-bold focus:border-[#c49746] outline-none">
+                        <label class="block text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">Harga Logam Mulia Antam (Rp / Gram)</label>
+                        <input type="text" id="harga_logam_mulia_antam" name="harga_logam_mulia_antam" onkeyup="formatRupiah(this);" value="<?= number_format($harga_lm_skrg, 0, ',', '.') ?>" class="input-luxury w-full text-sm text-white p-3.5 rounded-2xl font-bold tabular-nums">
                     </div>
                 </div>
             </div>
 
             <div class="dark-card p-6 rounded-3xl">
-                <h3 class="text-md font-bold text-white mb-1">Harga Emas Perhiasan Sesuai Karatnya </h3>
-                <p class="text-xs text-gray-500 mb-4">Seluruh Harga di bawah ini dikonfigurasi satu pintu melalui Harga Per Gram diatas</p>
-                
+                <h3 class="text-base font-bold text-white mb-1">Harga Emas Perhiasan Sesuai Karatnya</h3>
+                <p class="text-xs text-gray-400 mb-5">Seluruh harga di bawah ini dikonfigurasi satu pintu melalui Harga Per Gram di atas.</p>
+
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse text-sm">
                         <thead>
-                            <tr class="border-b border-gray-800 text-gray-500 text-[10px] uppercase font-bold tracking-wider">
-                                <th class="pb-3">Jenis / Jenis Kadar</th>
-                                <th class="pb-3 text-right">Harga Jual Toko (Rp / Gram)</th>
-                                <th class="pb-3 text-right">Harga Buyback (Rp / Gram)</th>
+                            <tr class="border-b border-white/[0.08] text-gray-400 text-[10px] uppercase font-bold tracking-wider">
+                                <th class="pb-3.5">Jenis / Kadar</th>
+                                <th class="pb-3.5 text-right">Harga Jual Toko (Rp / Gram)</th>
+                                <th class="pb-3.5 text-right">Harga Buyback (Rp / Gram)</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-gray-800/50 font-medium">
-                            <?php foreach ($daftar_kadar as $key => $info): 
-                                // Kalkulasi balik di sisi PHP untuk rendering server-side yang presisi sesuai rumus awal
+                        <tbody class="divide-y divide-white/[0.05] font-medium">
+                            <?php foreach ($daftar_kadar as $key => $info):
                                 $val_jual = round(($harga_beli_skrg * $info['persen']) * 1.2);
                                 $val_bb   = round(($harga_beli_skrg * $info['persen']) * 0.828);
                             ?>
-                            <tr class="hover:bg-gray-900/30">
-                                <td class="py-3.5 text-gray-200"><?= $info['nama'] ?></td>
-                                <td class="py-3.5 text-right text-amber-400 font-bold">
+                            <tr class="table-row-interactive">
+                                <td class="py-3.5 text-gray-200 font-semibold"><?= $info['nama'] ?></td>
+                                <td class="py-3.5 text-right text-[#e5c07b] font-bold tabular-nums">
                                     Rp <span id="display_jual_<?= $key ?>"><?= number_format($val_jual, 0, ',', '.') ?></span>
                                 </td>
-                                <td class="py-3.5 text-right text-emerald-400 font-bold">
+                                <td class="py-3.5 text-right text-emerald-400 font-bold tabular-nums">
                                     Rp <span id="display_buyback_<?= $key ?>"><?= number_format($val_bb, 0, ',', '.') ?></span>
                                 </td>
                             </tr>
@@ -122,14 +125,13 @@ $terakhir_update = isset($data_harga['updated_at']) ? date('d-m-Y H:i:s', strtot
                 </div>
 
                 <div class="mt-6">
-                    <button type="submit" name="update_harga" class="w-full gold-gradient text-slate-950 p-3 rounded-xl font-bold text-xs transition uppercase hover:opacity-90 tracking-wider">Simpan Perubahan Harga</button>
+                    <button type="submit" name="update_harga" class="btn-gold w-full p-3.5 rounded-2xl font-bold text-xs uppercase tracking-[0.16em]">Simpan Perubahan Harga</button>
                 </div>
             </div>
         </form>
     </main>
 
     <script>
-    // Konstanta kadar pengali desimal
     const daftarKadar = {
         '6k': 0.300,
         '8k': 0.375,
@@ -140,19 +142,26 @@ $terakhir_update = isset($data_harga['updated_at']) ? date('d-m-Y H:i:s', strtot
         '22k': 0.916
     };
 
-    // Fungsi penyesuaian visual instan (Client-Side) saat mengetik nominal
+    function triggerFlash(el) {
+        el.classList.remove('price-flash');
+        void el.offsetWidth;
+        el.classList.add('price-flash');
+    }
+
     function hitungOtomatisPerhiasan() {
         let hargaBeli24k = parseInt(document.getElementById('harga_beli').value.replace(/[^0-9]/g, '')) || 0;
 
         for (let key in daftarKadar) {
             let kadar = daftarKadar[key];
-
-            // Rumus disesuaikan dengan handler PHP agar data inputan sinkron
             let hasilJual = Math.round((hargaBeli24k * kadar) * 1.2);
             let hasilBuyback = Math.round((hargaBeli24k * kadar) * 0.828);
 
-            document.getElementById('display_jual_' + key).innerText = formatAngka(hasilJual);
-            document.getElementById('display_buyback_' + key).innerText = formatAngka(hasilBuyback);
+            let elJual = document.getElementById('display_jual_' + key);
+            let elBb = document.getElementById('display_buyback_' + key);
+            elJual.innerText = formatAngka(hasilJual);
+            elBb.innerText = formatAngka(hasilBuyback);
+            triggerFlash(elJual);
+            triggerFlash(elBb);
         }
     }
 
