@@ -28,7 +28,45 @@
         });
     });
 
-    // 2. Gliding Sidebar Active/Hover Pill + Smooth Page Navigation
+    // 2. Top Gold Progress Bar + Directional Page Entrance
+    let progressBar = null;
+
+    function initPageProgressAndDirection() {
+        progressBar = document.createElement('div');
+        progressBar.className = 'page-progress-bar';
+        document.body.appendChild(progressBar);
+
+        const mainEl = document.querySelector('main.page-enter');
+        try {
+            const dir = sessionStorage.getItem('sj_nav_dir');
+            if (mainEl && dir === 'up') {
+                mainEl.classList.add('enter-from-top');
+            }
+            sessionStorage.removeItem('sj_nav_dir');
+        } catch (_) {}
+
+        // Subtle completion sweep when the new page arrives
+        if (!prefersReducedMotion.matches) {
+            progressBar.style.opacity = '1';
+            progressBar.style.transform = 'scaleX(0.35)';
+            requestAnimationFrame(function () {
+                progressBar.classList.add('is-done');
+            });
+        }
+    }
+
+    // Reset state cleanly if restored from browser Back/Forward cache
+    window.addEventListener('pageshow', function () {
+        const mainEl = document.querySelector('main');
+        if (mainEl) {
+            mainEl.classList.remove('page-leaving', 'leave-down');
+        }
+        if (progressBar) {
+            progressBar.classList.remove('is-loading');
+        }
+    });
+
+    // 3. Gliding Sidebar Active/Hover Pill + Smooth Directional Page Navigation
     let moveSidebarPill = null;
 
     function initSidebarGlide() {
@@ -98,18 +136,34 @@
             if (!prefersReducedMotion.matches) {
                 e.preventDefault();
                 clickedTarget = link;
-                // Glide pill smoothly to the destination button while fading out main content
+
+                const fromIndex = items.indexOf(activeItem);
+                const toIndex = items.indexOf(link);
+                const movingUp = toIndex >= 0 && fromIndex >= 0 && toIndex < fromIndex;
+                try {
+                    sessionStorage.setItem('sj_nav_dir', movingUp ? 'up' : 'down');
+                } catch (_) {}
+
+                // Glide pill smoothly to the destination button
                 items.forEach(function (el) { el.classList.remove('nav-active'); });
                 link.classList.add('nav-active');
                 moveSidebarPill(link, false);
 
+                if (progressBar) {
+                    progressBar.classList.remove('is-done');
+                    progressBar.classList.add('is-loading');
+                }
+
                 const mainEl = document.querySelector('main');
                 if (mainEl) {
                     mainEl.classList.add('page-leaving');
+                    if (movingUp) {
+                        mainEl.classList.add('leave-down');
+                    }
                 }
                 setTimeout(function () {
                     window.location.href = href;
-                }, 210);
+                }, 230);
             }
         });
 
@@ -174,6 +228,7 @@
 
     // Initialize everything on DOM ready
     document.addEventListener('DOMContentLoaded', function () {
+        initPageProgressAndDirection();
         initSidebarGlide();
 
         document.querySelectorAll('.stagger-group').forEach(function (group) {

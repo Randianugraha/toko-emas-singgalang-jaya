@@ -6,22 +6,76 @@
     navigation: auto;
 }
 
-::view-transition-old(root) {
-    animation: vtFadeOut 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+/* Keep sidebar anchored without flicker during cross-document transitions */
+.sidebar-shell {
+    view-transition-name: app-sidebar;
 }
 
-::view-transition-new(root) {
-    animation: vtFadeIn 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
+main {
+    view-transition-name: app-main;
 }
 
-@keyframes vtFadeOut {
-    from { opacity: 1; transform: translateY(0); }
-    to { opacity: 0; transform: translateY(-4px); }
+::view-transition-old(app-sidebar),
+::view-transition-new(app-sidebar) {
+    animation: none;
 }
 
-@keyframes vtFadeIn {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: translateY(0); }
+::view-transition-old(app-main) {
+    animation: vtMainOut 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+::view-transition-new(app-main) {
+    animation: vtMainIn 460ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes vtMainOut {
+    from {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+    to {
+        opacity: 0;
+        transform: translateY(-10px) scale(0.992);
+    }
+}
+
+@keyframes vtMainIn {
+    from {
+        opacity: 0;
+        transform: translateY(16px) scale(0.992);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* Top Gold Navigation Progress Bar */
+.page-progress-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 2.5px;
+    width: 100%;
+    background: linear-gradient(90deg, transparent 0%, #c49746 35%, #f3d9a4 75%, #fff5d6 100%);
+    box-shadow: 0 0 12px rgba(229, 192, 123, 0.75);
+    transform-origin: left center;
+    transform: scaleX(0);
+    opacity: 0;
+    z-index: 9999;
+    pointer-events: none;
+    transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1), opacity 220ms ease;
+}
+
+.page-progress-bar.is-loading {
+    opacity: 1;
+    transform: scaleX(0.72);
+}
+
+.page-progress-bar.is-done {
+    opacity: 0;
+    transform: scaleX(1);
+    transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), opacity 360ms ease 140ms;
 }
 
 :root {
@@ -413,28 +467,78 @@ select:focus-visible {
     outline-offset: 2px;
 }
 
-/* Silky Page & Staggered Card Entrance Animations */
+/* Silky Page Entrance & Directional Choreographed Reveal */
 .page-enter {
-    animation: pageFadeRise 480ms var(--ease-silky) both;
+    animation: pageEnterUp 540ms var(--ease-silky) both;
 }
 
-.page-leaving {
+.page-enter.enter-from-top {
+    animation-name: pageEnterDown;
+}
+
+.page-enter > * {
     opacity: 0;
-    transform: translateY(5px);
-    transition: opacity 210ms var(--ease-silky), transform 210ms var(--ease-silky);
+    animation: sectionCascade 560ms var(--ease-silky) both;
+}
+
+.page-enter > *:nth-child(1) { animation-delay: 30ms; }
+.page-enter > *:nth-child(2) { animation-delay: 85ms; }
+.page-enter > *:nth-child(3) { animation-delay: 140ms; }
+.page-enter > *:nth-child(4) { animation-delay: 195ms; }
+.page-enter > *:nth-child(5) { animation-delay: 250ms; }
+.page-enter > *:nth-child(6) { animation-delay: 305ms; }
+
+.page-leaving {
+    opacity: 0 !important;
+    transform: translateY(-10px) scale(0.992) !important;
+    filter: blur(2px);
+    transition:
+        opacity 220ms var(--ease-silky),
+        transform 240ms var(--ease-silky),
+        filter 220ms var(--ease-silky);
+}
+
+.page-leaving.leave-down {
+    transform: translateY(10px) scale(0.992) !important;
 }
 
 .stagger-item {
     opacity: 0;
-    transform: translateY(10px);
-    animation: itemReveal 500ms var(--ease-silky) forwards;
-    animation-delay: calc(var(--stagger-index, 0) * 45ms);
+    transform: translateY(12px);
+    animation: itemReveal 520ms var(--ease-silky) forwards;
+    animation-delay: calc(80ms + var(--stagger-index, 0) * 50ms);
 }
 
-@keyframes pageFadeRise {
+@keyframes pageEnterUp {
     from {
         opacity: 0;
-        transform: translateY(10px);
+        transform: translateY(18px) scale(0.992);
+        filter: blur(4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+    }
+}
+
+@keyframes pageEnterDown {
+    from {
+        opacity: 0;
+        transform: translateY(-16px) scale(0.992);
+        filter: blur(4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+    }
+}
+
+@keyframes sectionCascade {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
     }
     to {
         opacity: 1;
@@ -445,7 +549,7 @@ select:focus-visible {
 @keyframes itemReveal {
     from {
         opacity: 0;
-        transform: translateY(10px);
+        transform: translateY(12px);
     }
     to {
         opacity: 1;
